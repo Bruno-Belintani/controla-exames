@@ -15,6 +15,8 @@ export const ExamFormScreen: React.FC = () => {
     const [type, setType] = useState('');
     const [date, setDate] = useState('');
     const [laboratory, setLaboratory] = useState('');
+    const [address, setAddress] = useState('');
+    const [arrivalTime, setArrivalTime] = useState('');
     const [result, setResult] = useState('');
     const [status, setStatus] = useState<'pendente' | 'pronto'>('pendente');
     const [loading, setLoading] = useState(false);
@@ -31,6 +33,8 @@ export const ExamFormScreen: React.FC = () => {
             setType(exam.tipo);
             setDate(exam.data);
             setLaboratory(exam.laboratorio);
+            setAddress(exam.endereco || '');
+            setArrivalTime(exam.horarioChegada || '');
             setResult(exam.resultado);
             setStatus(exam.status);
         }
@@ -48,7 +52,9 @@ export const ExamFormScreen: React.FC = () => {
                 await examService.updateExam(id, {
                     tipo: type,
                     data: date,
+                    horarioChegada: arrivalTime,
                     laboratorio: laboratory,
+                    endereco: address,
                     resultado: result,
                     status,
                 });
@@ -56,7 +62,9 @@ export const ExamFormScreen: React.FC = () => {
                 await examService.createExam({
                     tipo: type,
                     data: date,
+                    horarioChegada: arrivalTime,
                     laboratorio: laboratory,
+                    endereco: address,
                     resultado: result,
                     status,
                 });
@@ -104,6 +112,18 @@ export const ExamFormScreen: React.FC = () => {
                 value={laboratory}
                 onChangeText={setLaboratory}
                 placeholder="Nome do laboratório"
+            />
+            <InputField
+                label="Horário Chegada (HH:MM)"
+                value={arrivalTime}
+                onChangeText={setArrivalTime}
+                placeholder="14:00"
+            />
+            <InputField
+                label="Endereço"
+                value={address}
+                onChangeText={setAddress}
+                placeholder="Avenida Paulista, 1000..."
             />
             <InputField
                 label="Resultado URL (Opcional)"

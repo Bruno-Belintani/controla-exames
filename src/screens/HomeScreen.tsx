@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -15,8 +15,11 @@ export const HomeScreen: React.FC = () => {
 
                 {/* Cabeçalho Limpo */}
                 <View style={styles.header}>
-                    <Text style={styles.headerIcon}>🏥</Text>
-                    <Text style={styles.headerTitle}>Controla Exames</Text>
+                    <Image
+                        source={require('../../assets/logo.png')}
+                        style={styles.headerLogo}
+                        resizeMode="contain"
+                    />
                 </View>
 
                 {/* Área de Cards (Mocks/Resumo) */}
@@ -38,21 +41,9 @@ export const HomeScreen: React.FC = () => {
                     type="pill"
                     title="Remédios de Hoje"
                     subtitle="💊 Losartana 50mg – 08h"
+                    onPress={() => navigation.navigate('Remédios', { screen: 'MedicationForm' })}
                 />
 
-                {/* Botões Principais de Navegação Inferior */}
-                <View style={styles.actionsBox}>
-                    <PrimaryButton
-                        title="📅  Minhas Consultas"
-                        style={styles.actionButton}
-                        onPress={() => navigation.navigate('Consultas', { screen: 'AppointmentList' })}
-                    />
-                    <PrimaryButton
-                        title="🧪  Meus Exames"
-                        style={styles.actionButton}
-                        onPress={() => navigation.navigate('Exames', { screen: 'ExamList' })}
-                    />
-                </View>
 
             </ScrollView>
 
@@ -70,6 +61,12 @@ export const HomeScreen: React.FC = () => {
                         onPress={() => { setFabOpen(false); navigation.navigate('Exames', { screen: 'ExamForm' }); }}
                     >
                         <Text style={styles.fabMenuText}>Adicionar Exame</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.fabMenuItem}
+                        onPress={() => { setFabOpen(false); navigation.navigate('Remédios', { screen: 'MedicationForm' }); }}
+                    >
+                        <Text style={styles.fabMenuText}>Adicionar Remédio</Text>
                     </TouchableOpacity>
                 </View>
             )}
@@ -96,19 +93,16 @@ const styles = StyleSheet.create({
         paddingBottom: 100, // espaço de respiro pro fab
     },
     header: {
-        flexDirection: 'row',
+        width: '100%',
         alignItems: 'center',
-        marginTop: SIZES.large,
-        marginBottom: SIZES.xlarge,
+        justifyContent: 'center',
+        marginTop: SIZES.small,
+        marginBottom: SIZES.large,
+        height: 100, // Altura preenchida
     },
-    headerIcon: {
-        fontSize: 32,
-        marginRight: SIZES.small,
-    },
-    headerTitle: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: COLORS.primaryDark,
+    headerLogo: {
+        width: '100%', // Logo usa toda tela
+        height: '100%', // Logo acompanha view
     },
     actionsBox: {
         marginTop: SIZES.xlarge,

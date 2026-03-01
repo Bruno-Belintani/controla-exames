@@ -30,6 +30,7 @@ export const STORAGE_KEYS = {
     USERS: '@users',
     APPOINTMENTS: '@appointments',
     EXAMS: '@exams',
+    MEDICATIONS: '@medications',
 };
 
 export const STRINGS = {
