@@ -14,10 +14,12 @@ export const ExamFormScreen: React.FC = () => {
 
     const [type, setType] = useState('');
     const [date, setDate] = useState('');
+    const [time, setTime] = useState('');
     const [laboratory, setLaboratory] = useState('');
     const [address, setAddress] = useState('');
     const [arrivalTime, setArrivalTime] = useState('');
     const [result, setResult] = useState('');
+    const [observation, setObservation] = useState('');
     const [status, setStatus] = useState<'pendente' | 'pronto'>('pendente');
     const [loading, setLoading] = useState(false);
 
@@ -32,10 +34,12 @@ export const ExamFormScreen: React.FC = () => {
         if (exam) {
             setType(exam.tipo);
             setDate(exam.data);
+            setTime(exam.hora || '');
             setLaboratory(exam.laboratorio);
             setAddress(exam.endereco || '');
             setArrivalTime(exam.horarioChegada || '');
             setResult(exam.resultado);
+            setObservation(exam.observacao || '');
             setStatus(exam.status);
         }
     };
@@ -52,24 +56,28 @@ export const ExamFormScreen: React.FC = () => {
                 await examService.updateExam(id, {
                     tipo: type,
                     data: date,
+                    hora: time,
                     horarioChegada: arrivalTime,
                     laboratorio: laboratory,
                     endereco: address,
                     resultado: result,
+                    observacao: observation,
                     status,
                 });
             } else {
                 await examService.createExam({
                     tipo: type,
                     data: date,
+                    hora: time,
                     horarioChegada: arrivalTime,
                     laboratorio: laboratory,
                     endereco: address,
                     resultado: result,
+                    observacao: observation,
                     status,
                 });
             }
-            navigation.goBack();
+            navigation.navigate('Resumo');
         } catch (error) {
             Alert.alert('Erro', 'Ocorreu um erro ao salvar o exame.');
         } finally {
@@ -108,13 +116,19 @@ export const ExamFormScreen: React.FC = () => {
                 placeholder="2025-01-30"
             />
             <InputField
+                label="Hora do Exame (Opcional)"
+                value={time}
+                onChangeText={setTime}
+                placeholder="Ex: 10:00"
+            />
+            <InputField
                 label="Laboratório *"
                 value={laboratory}
                 onChangeText={setLaboratory}
                 placeholder="Nome do laboratório"
             />
             <InputField
-                label="Horário Chegada (HH:MM)"
+                label="Horário Chegada (Opcional)"
                 value={arrivalTime}
                 onChangeText={setArrivalTime}
                 placeholder="14:00"
@@ -130,6 +144,12 @@ export const ExamFormScreen: React.FC = () => {
                 value={result}
                 onChangeText={setResult}
                 placeholder="https://..."
+            />
+            <InputField
+                label="Observação"
+                value={observation}
+                onChangeText={setObservation}
+                placeholder="Ex: Jejum de 12 horas"
             />
 
             {id && (

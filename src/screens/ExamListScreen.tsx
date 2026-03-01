@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, TextInput } from 'react-native';
+import { View, StyleSheet, FlatList, TextInput, Alert } from 'react-native';
 import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
 import { examService } from '../core/services/examService';
@@ -11,6 +11,7 @@ import { formatDate } from '../core/utils';
 export const ExamListScreen: React.FC = () => {
     const [exams, setExams] = useState<Exam[]>([]);
     const [search, setSearch] = useState('');
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const navigation = useNavigation<any>();
     const isFocused = useIsFocused();
 
@@ -26,6 +27,7 @@ export const ExamListScreen: React.FC = () => {
     useEffect(() => {
         if (isFocused) {
             loadData();
+            setSelectedIds(new Set());
         }
     }, [isFocused]);
 
@@ -33,6 +35,30 @@ export const ExamListScreen: React.FC = () => {
         item.tipo.toLowerCase().includes(search.toLowerCase()) ||
         item.laboratorio.toLowerCase().includes(search.toLowerCase())
     );
+
+    const toggleSelection = (id: string) => {
+        const newSet = new Set(selectedIds);
+        if (newSet.has(id)) newSet.delete(id);
+        else newSet.add(id);
+        setSelectedIds(newSet);
+    };
+
+    const handleDeleteSelected = () => {
+        Alert.alert('Excluir Selecionados', `Deseja excluir ${selectedIds.size} exame(s)?`, [
+            { text: 'Cancelar', style: 'cancel' },
+            {
+                text: 'Excluir',
+                style: 'destructive',
+                onPress: async () => {
+                    for (const id of selectedIds) {
+                        await examService.deleteExam(id);
+                    }
+                    setSelectedIds(new Set());
+                    loadData();
+                }
+            }
+        ]);
+    };
 
     return (
         <View style={styles.container}>
@@ -49,20 +75,32 @@ export const ExamListScreen: React.FC = () => {
                 renderItem={({ item }) => (
                     <InfoCard
                         title={item.tipo}
-                        subtitle={`${formatDate(item.data)} - ${item.laboratorio}`}
+                        subtitle={`${formatDate(item.data)}${item.hora ? ` às ${item.hora}` : ''} - ${item.laboratorio}`}
                         statusText={item.status}
                         statusVariant={item.status === 'pendente' ? 'warning' : 'success'}
                         onPress={() => navigation.navigate('ExamForm', { id: item.id })}
+                        selectable={true}
+                        selected={selectedIds.has(item.id)}
+                        onSelect={() => toggleSelection(item.id)}
                     />
                 )}
                 contentContainerStyle={styles.listContent}
             />
 
-            <PrimaryButton
-                title="Novo Exame"
-                onPress={() => navigation.navigate('ExamForm')}
-                style={styles.fab}
-            />
+            {selectedIds.size > 0 ? (
+                <PrimaryButton
+                    title={`Excluir Selecionados (${selectedIds.size})`}
+                    variant="danger"
+                    onPress={handleDeleteSelected}
+                    style={styles.fab}
+                />
+            ) : (
+                <PrimaryButton
+                    title="Novo Exame"
+                    onPress={() => navigation.navigate('ExamForm')}
+                    style={styles.fab}
+                />
+            )}
         </View>
     );
 };
