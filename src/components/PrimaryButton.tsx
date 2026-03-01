@@ -48,17 +48,19 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 
 const styles = StyleSheet.create({
     container: {
-        paddingVertical: 14,
+        paddingVertical: 18,
         paddingHorizontal: SIZES.large,
-        borderRadius: SIZES.small,
+        borderRadius: SIZES.large, // arredondado
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: 48,
+        minHeight: 56, // regra acessibilidade idoso
+        flexDirection: 'row',
     },
     title: {
         color: COLORS.white,
-        fontSize: 16,
-        fontWeight: '600',
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginLeft: SIZES.small, // caso venha com icone
     },
     disabled: {
         opacity: 0.6,
