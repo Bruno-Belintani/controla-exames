@@ -16,6 +16,8 @@ export const AppointmentFormScreen: React.FC = () => {
     const [time, setTime] = useState('');
     const [doctor, setDoctor] = useState('');
     const [specialty, setSpecialty] = useState('');
+    const [address, setAddress] = useState('');
+    const [arrivalTime, setArrivalTime] = useState('');
     const [status, setStatus] = useState<'agendado' | 'realizado' | 'cancelado'>('agendado');
     const [loading, setLoading] = useState(false);
 
@@ -32,6 +34,8 @@ export const AppointmentFormScreen: React.FC = () => {
             setTime(apt.hora);
             setDoctor(apt.medico);
             setSpecialty(apt.especialidade);
+            setAddress(apt.endereco || '');
+            setArrivalTime(apt.horarioChegada || '');
             setStatus(apt.status);
         }
     };
@@ -48,16 +52,20 @@ export const AppointmentFormScreen: React.FC = () => {
                 await appointmentService.updateAppointment(id, {
                     data: date,
                     hora: time,
+                    horarioChegada: arrivalTime,
                     medico: doctor,
                     especialidade: specialty,
+                    endereco: address,
                     status,
                 });
             } else {
                 await appointmentService.createAppointment({
                     data: date,
                     hora: time,
+                    horarioChegada: arrivalTime,
                     medico: doctor,
                     especialidade: specialty,
+                    endereco: address,
                     status,
                 });
             }
@@ -106,10 +114,22 @@ export const AppointmentFormScreen: React.FC = () => {
                 placeholder="2025-01-30"
             />
             <InputField
-                label="Hora (HH:MM) *"
+                label="Hora da Consulta (HH:MM) *"
                 value={time}
                 onChangeText={setTime}
                 placeholder="14:30"
+            />
+            <InputField
+                label="Horário Chegada (HH:MM)"
+                value={arrivalTime}
+                onChangeText={setArrivalTime}
+                placeholder="14:00"
+            />
+            <InputField
+                label="Endereço"
+                value={address}
+                onChangeText={setAddress}
+                placeholder="Avenida Paulista, 1000..."
             />
 
             {id && (
