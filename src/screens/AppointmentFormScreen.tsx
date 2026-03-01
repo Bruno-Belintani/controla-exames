@@ -18,6 +18,7 @@ export const AppointmentFormScreen: React.FC = () => {
     const [specialty, setSpecialty] = useState('');
     const [address, setAddress] = useState('');
     const [arrivalTime, setArrivalTime] = useState('');
+    const [observation, setObservation] = useState('');
     const [status, setStatus] = useState<'agendado' | 'realizado' | 'cancelado'>('agendado');
     const [loading, setLoading] = useState(false);
 
@@ -36,6 +37,7 @@ export const AppointmentFormScreen: React.FC = () => {
             setSpecialty(apt.especialidade);
             setAddress(apt.endereco || '');
             setArrivalTime(apt.horarioChegada || '');
+            setObservation(apt.observacao || '');
             setStatus(apt.status);
         }
     };
@@ -56,6 +58,7 @@ export const AppointmentFormScreen: React.FC = () => {
                     medico: doctor,
                     especialidade: specialty,
                     endereco: address,
+                    observacao: observation,
                     status,
                 });
             } else {
@@ -66,6 +69,7 @@ export const AppointmentFormScreen: React.FC = () => {
                     medico: doctor,
                     especialidade: specialty,
                     endereco: address,
+                    observacao: observation,
                     status,
                 });
             }
@@ -130,6 +134,12 @@ export const AppointmentFormScreen: React.FC = () => {
                 value={address}
                 onChangeText={setAddress}
                 placeholder="Avenida Paulista, 1000..."
+            />
+            <InputField
+                label="Observação"
+                value={observation}
+                onChangeText={setObservation}
+                placeholder="Ex: Levar exames anteriores"
             />
 
             {id && (

@@ -14,9 +14,11 @@ export const MedicationFormScreen: React.FC = () => {
 
     const [name, setName] = useState('');
     const [dosage, setDosage] = useState('');
+    const [period, setPeriod] = useState('');
     const [schedule, setSchedule] = useState('');
     const [frequency, setFrequency] = useState('');
     const [stock, setStock] = useState('');
+    const [observation, setObservation] = useState('');
     const [status, setStatus] = useState<'ativo' | 'inativo'>('ativo');
     const [loading, setLoading] = useState(false);
 
@@ -31,9 +33,11 @@ export const MedicationFormScreen: React.FC = () => {
         if (med) {
             setName(med.nome);
             setDosage(med.dosagem);
+            setPeriod(med.periodo || '');
             setSchedule(med.horarios);
             setFrequency(med.frequencia);
             setStock(med.estoque || '');
+            setObservation(med.observacao || '');
             setStatus(med.status);
         }
     };
@@ -50,22 +54,26 @@ export const MedicationFormScreen: React.FC = () => {
                 await medicationService.updateMedication(id, {
                     nome: name,
                     dosagem: dosage,
+                    periodo: period,
                     horarios: schedule,
                     frequencia: frequency,
                     estoque: stock,
+                    observacao: observation,
                     status,
                 });
             } else {
                 await medicationService.createMedication({
                     nome: name,
                     dosagem: dosage,
+                    periodo: period,
                     horarios: schedule,
                     frequencia: frequency,
                     estoque: stock,
+                    observacao: observation,
                     status,
                 });
             }
-            navigation.goBack();
+            navigation.navigate('Resumo');
         } catch (error) {
             Alert.alert('Erro', 'Ocorreu um erro ao salvar o remédio.');
         } finally {
@@ -104,6 +112,12 @@ export const MedicationFormScreen: React.FC = () => {
                 placeholder="Ex: 50mg"
             />
             <InputField
+                label="Período"
+                value={period}
+                onChangeText={setPeriod}
+                placeholder="Ex: Manhã, Tarde, Contínuo"
+            />
+            <InputField
                 label="Horários *"
                 value={schedule}
                 onChangeText={setSchedule}
@@ -121,6 +135,12 @@ export const MedicationFormScreen: React.FC = () => {
                 onChangeText={setStock}
                 placeholder="Ex: 30"
                 keyboardType="numeric"
+            />
+            <InputField
+                label="Observação"
+                value={observation}
+                onChangeText={setObservation}
+                placeholder="Ex: Tomar após as refeições"
             />
 
             {id && (

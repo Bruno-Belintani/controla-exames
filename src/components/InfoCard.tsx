@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SIZES } from '../core/constants';
 
 interface InfoCardProps {
@@ -9,6 +10,10 @@ interface InfoCardProps {
     statusVariant?: 'success' | 'warning' | 'danger' | 'default';
     type?: 'consult' | 'exam' | 'pill'; // Usado para definir a cor lateral
     onPress?: () => void;
+    onComplete?: () => void;
+    selectable?: boolean;
+    selected?: boolean;
+    onSelect?: () => void;
 }
 
 export const InfoCard: React.FC<InfoCardProps> = ({
@@ -17,7 +22,11 @@ export const InfoCard: React.FC<InfoCardProps> = ({
     statusText,
     statusVariant = 'default',
     type = 'consult',
-    onPress
+    onPress,
+    onComplete,
+    selectable = false,
+    selected = false,
+    onSelect
 }) => {
 
     const getStatusColor = () => {
@@ -37,32 +46,79 @@ export const InfoCard: React.FC<InfoCardProps> = ({
         }
     }
 
-    const CardContent = (
-        <View style={styles.contentWrapper}>
-            <View style={[styles.highlight, { backgroundColor: getHighlightColor() }]} />
-            <View style={styles.content}>
-                <Text style={styles.title} numberOfLines={1}>{title}</Text>
-                <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>
-            </View>
-            {statusText && (
-                <View style={[styles.badge, { backgroundColor: getStatusColor() }]}>
-                    <Text style={styles.badgeText}>{statusText}</Text>
-                </View>
-            )}
-        </View>
-    );
+    const renderCheckbox = () => {
+        if (!selectable) return null;
+        return (
+            <TouchableOpacity onPress={onSelect} style={styles.checkboxContainer} activeOpacity={0.6}>
+                <Ionicons
+                    name={selected ? "checkbox" : "square-outline"}
+                    size={28}
+                    color={selected ? COLORS.primary : COLORS.lightText}
+                />
+            </TouchableOpacity>
+        );
+    };
 
     if (onPress) {
         return (
             <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.8}>
-                {CardContent}
+                <View style={styles.contentWrapper}>
+                    {renderCheckbox()}
+                    <View style={[styles.highlight, { backgroundColor: getHighlightColor() }]} />
+                    <View style={styles.content}>
+                        <Text style={styles.title} numberOfLines={1}>{title}</Text>
+                        <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>
+                    </View>
+                    {statusText && (
+                        <View style={[styles.badge, { backgroundColor: getStatusColor() }]}>
+                            <Text style={styles.badgeText}>{statusText}</Text>
+                        </View>
+                    )}
+
+                    {onComplete && (
+                        <TouchableOpacity
+                            style={styles.completeAction}
+                            onPress={(e) => {
+                                // e.stopPropagation() não é tão nativo no RN Touchable,
+                                // pra evitar disparo do pai (onPress), vamos apenas 
+                                // focar no elemento clicado ou separar os touchables
+                                onComplete();
+                            }}
+                            activeOpacity={0.6}
+                        >
+                            <Ionicons name="checkmark-circle" size={36} color={COLORS.success} />
+                        </TouchableOpacity>
+                    )}
+                </View>
             </TouchableOpacity>
         );
     }
 
     return (
         <View style={styles.container}>
-            {CardContent}
+            <View style={styles.contentWrapper}>
+                {renderCheckbox()}
+                <View style={[styles.highlight, { backgroundColor: getHighlightColor() }]} />
+                <View style={styles.content}>
+                    <Text style={styles.title} numberOfLines={1}>{title}</Text>
+                    <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>
+                </View>
+                {statusText && (
+                    <View style={[styles.badge, { backgroundColor: getStatusColor() }]}>
+                        <Text style={styles.badgeText}>{statusText}</Text>
+                    </View>
+                )}
+
+                {onComplete && (
+                    <TouchableOpacity
+                        style={styles.completeAction}
+                        onPress={onComplete}
+                        activeOpacity={0.6}
+                    >
+                        <Ionicons name="checkmark-circle" size={36} color={COLORS.success} />
+                    </TouchableOpacity>
+                )}
+            </View>
         </View>
     );
 };
@@ -115,5 +171,21 @@ const styles = StyleSheet.create({
         color: COLORS.white,
         fontSize: 12,
         fontWeight: '700',
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    completeAction: {
+        marginLeft: SIZES.small,
+        marginRight: SIZES.medium,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 8,
+    },
+    checkboxContainer: {
+        paddingHorizontal: SIZES.small,
+        justifyContent: 'center',
+        alignItems: 'center',
     }
 });

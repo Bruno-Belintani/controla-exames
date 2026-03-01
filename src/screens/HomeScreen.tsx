@@ -1,13 +1,60 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Alert } from 'react-native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
-import { PrimaryButton } from '../components/PrimaryButton';
 import { InfoCard } from '../components/InfoCard';
+import { appointmentService } from '../core/services/appointmentService';
+import { examService } from '../core/services/examService';
+import { medicationService } from '../core/services/medicationService';
+import { Appointment } from '../models/Appointment';
+import { Exam } from '../models/Exam';
+import { Medication } from '../models/Medication';
+import { formatDate } from '../core/utils';
 
 export const HomeScreen: React.FC = () => {
     const navigation = useNavigation<any>();
     const [fabOpen, setFabOpen] = useState(false);
+
+    const [appointments, setAppointments] = useState<Appointment[]>([]);
+    const [exams, setExams] = useState<Exam[]>([]);
+    const [medications, setMedications] = useState<Medication[]>([]);
+
+    const loadData = async () => {
+        try {
+            const apts = await appointmentService.getAppointments();
+            const exms = await examService.getExams();
+            const meds = await medicationService.getMedications('default_user');
+
+            // Filtra só os que não foram concluídos
+            setAppointments(apts.filter(a => a.status !== 'realizado' && a.status !== 'cancelado'));
+            setExams(exms.filter(e => e.status !== 'pronto'));
+            setMedications(meds.filter(m => m.status !== 'inativo'));
+        } catch (error) {
+            console.error('Erro ao carregar os dados da Home: ', error);
+        }
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            loadData();
+        }, [])
+    );
+
+    const completeAppointment = async (id: string) => {
+        await appointmentService.updateAppointment(id, { status: 'realizado' });
+        loadData();
+    };
+
+    const completeExam = async (id: string) => {
+        await examService.updateExam(id, { status: 'pronto' });
+        loadData();
+    };
+
+    const completeMedication = async (id: string) => {
+        // Remédios geralmente são contínuos, mas se "Concluído" for mudar status pra inativo:
+        await medicationService.updateMedication(id, { status: 'inativo' });
+        loadData();
+    };
 
     return (
         <View style={styles.container}>
@@ -22,28 +69,49 @@ export const HomeScreen: React.FC = () => {
                     />
                 </View>
 
-                {/* Área de Cards (Mocks/Resumo) */}
-                <InfoCard
-                    type="consult"
-                    title="Próxima Consulta"
-                    subtitle="Cardiologista – 12/04 às 14h"
-                    onPress={() => navigation.navigate('Consultas', { screen: 'AppointmentForm' })}
-                />
+                {/* Área de Cards (Resumo Dinâmico) */}
+                {appointments.length === 0 && exams.length === 0 && medications.length === 0 && (
+                    <Text style={styles.emptyText}>Tudo em dia! Nenhuma pendência para hoje.</Text>
+                )}
 
-                <InfoCard
-                    type="exam"
-                    title="Próximo Exame"
-                    subtitle="Hemograma – 15/04"
-                    onPress={() => navigation.navigate('Exames', { screen: 'ExamForm' })}
-                />
+                {appointments.map(apt => (
+                    <InfoCard
+                        key={apt.id}
+                        type="consult"
+                        title={apt.especialidade}
+                        subtitle={`${formatDate(apt.data)} às ${apt.hora}${apt.endereco ? ` - Local: ${apt.endereco}` : ''} - Dr. ${apt.medico}`}
+                        statusText="Agendado"
+                        statusVariant="warning"
+                        onPress={() => navigation.navigate('Consultas', { screen: 'AppointmentForm', params: { id: apt.id } })}
+                        onComplete={() => completeAppointment(apt.id)}
+                    />
+                ))}
 
-                <InfoCard
-                    type="pill"
-                    title="Remédios de Hoje"
-                    subtitle="💊 Losartana 50mg – 08h"
-                    onPress={() => navigation.navigate('Remédios', { screen: 'MedicationForm' })}
-                />
+                {exams.map(exam => (
+                    <InfoCard
+                        key={exam.id}
+                        type="exam"
+                        title={exam.tipo}
+                        subtitle={`${formatDate(exam.data)}${exam.hora ? ` às ${exam.hora}` : ''} no ${exam.laboratorio}`}
+                        statusText="Pendente"
+                        statusVariant="warning"
+                        onPress={() => navigation.navigate('Exames', { screen: 'ExamForm', params: { id: exam.id } })}
+                        onComplete={() => completeExam(exam.id)}
+                    />
+                ))}
 
+                {medications.map(med => (
+                    <InfoCard
+                        key={med.id}
+                        type="pill"
+                        title={med.nome}
+                        subtitle={`💊 ${med.dosagem} – ${med.horarios}${med.periodo ? ` (${med.periodo})` : ''}`}
+                        statusText="Pendente Hoje"
+                        statusVariant="warning"
+                        onPress={() => navigation.navigate('Remédios', { screen: 'MedicationForm', params: { id: med.id } })}
+                        onComplete={() => completeMedication(med.id)}
+                    />
+                ))}
 
             </ScrollView>
 
@@ -162,5 +230,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         color: COLORS.primary,
+    },
+    emptyText: {
+        textAlign: 'center',
+        marginTop: 40,
+        color: COLORS.lightText,
+        fontSize: 16,
     }
 });

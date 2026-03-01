@@ -7,5 +7,6 @@ export interface Appointment {
     medico: string;
     especialidade: string;
     endereco?: string;
+    observacao?: string;
     status: 'agendado' | 'realizado' | 'cancelado';
 }
