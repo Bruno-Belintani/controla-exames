@@ -67,6 +67,7 @@ export const HomeScreen: React.FC = () => {
                         style={styles.headerLogo}
                         resizeMode="contain"
                     />
+                    <Text style={styles.headerTitle}>Controla Exames</Text>
                 </View>
 
                 {/* Área de Cards (Resumo Dinâmico) */}
@@ -162,15 +163,22 @@ const styles = StyleSheet.create({
     },
     header: {
         width: '100%',
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: SIZES.small,
         marginBottom: SIZES.large,
-        height: 100, // Altura preenchida
+        height: 60, // Menor que o 100 anterior
     },
     headerLogo: {
-        width: '100%', // Logo usa toda tela
-        height: '100%', // Logo acompanha view
+        width: 40,
+        height: 40,
+        marginRight: SIZES.small,
+    },
+    headerTitle: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: COLORS.primary,
     },
     actionsBox: {
         marginTop: SIZES.xlarge,
