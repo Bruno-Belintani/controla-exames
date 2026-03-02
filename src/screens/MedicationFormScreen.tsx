@@ -4,6 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
 import { medicationService } from '../core/services/medicationService';
 import { InputField } from '../components/InputField';
+import { DocumentPickerField } from '../components/DocumentPickerField';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { validateRequired } from '../core/utils';
 
@@ -19,6 +20,8 @@ export const MedicationFormScreen: React.FC = () => {
     const [frequency, setFrequency] = useState('');
     const [stock, setStock] = useState('');
     const [observation, setObservation] = useState('');
+    const [documentUri, setDocumentUri] = useState('');
+    const [documentName, setDocumentName] = useState('');
     const [status, setStatus] = useState<'ativo' | 'inativo'>('ativo');
     const [loading, setLoading] = useState(false);
 
@@ -38,6 +41,8 @@ export const MedicationFormScreen: React.FC = () => {
             setFrequency(med.frequencia);
             setStock(med.estoque || '');
             setObservation(med.observacao || '');
+            setDocumentUri(med.documentoUri || '');
+            setDocumentName(med.documentoNome || '');
             setStatus(med.status);
         }
     };
@@ -59,6 +64,8 @@ export const MedicationFormScreen: React.FC = () => {
                     frequencia: frequency,
                     estoque: stock,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             } else {
@@ -70,6 +77,8 @@ export const MedicationFormScreen: React.FC = () => {
                     frequencia: frequency,
                     estoque: stock,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             }
@@ -141,6 +150,20 @@ export const MedicationFormScreen: React.FC = () => {
                 value={observation}
                 onChangeText={setObservation}
                 placeholder="Ex: Tomar após as refeições"
+            />
+
+            <DocumentPickerField
+                label="Receita ou Bula"
+                documentUri={documentUri}
+                documentName={documentName}
+                onDocumentSelected={(uri, name) => {
+                    setDocumentUri(uri);
+                    setDocumentName(name);
+                }}
+                onDocumentRemoved={() => {
+                    setDocumentUri('');
+                    setDocumentName('');
+                }}
             />
 
             {id && (

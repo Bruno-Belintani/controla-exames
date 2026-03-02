@@ -8,5 +8,7 @@ export interface Medication {
     frequencia: string; // Ex: "12 em 12 horas"
     estoque: string; // Ex: "10"
     observacao?: string;
+    documentoUri?: string;
+    documentoNome?: string;
     status: 'ativo' | 'inativo';
 }

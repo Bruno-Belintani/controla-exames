@@ -4,6 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
 import { appointmentService } from '../core/services/appointmentService';
 import { InputField } from '../components/InputField';
+import { DocumentPickerField } from '../components/DocumentPickerField';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { validateRequired } from '../core/utils';
 
@@ -19,6 +20,8 @@ export const AppointmentFormScreen: React.FC = () => {
     const [address, setAddress] = useState('');
     const [arrivalTime, setArrivalTime] = useState('');
     const [observation, setObservation] = useState('');
+    const [documentUri, setDocumentUri] = useState('');
+    const [documentName, setDocumentName] = useState('');
     const [status, setStatus] = useState<'agendado' | 'realizado' | 'cancelado'>('agendado');
     const [loading, setLoading] = useState(false);
 
@@ -38,6 +41,8 @@ export const AppointmentFormScreen: React.FC = () => {
             setAddress(apt.endereco || '');
             setArrivalTime(apt.horarioChegada || '');
             setObservation(apt.observacao || '');
+            setDocumentUri(apt.documentoUri || '');
+            setDocumentName(apt.documentoNome || '');
             setStatus(apt.status);
         }
     };
@@ -59,6 +64,8 @@ export const AppointmentFormScreen: React.FC = () => {
                     especialidade: specialty,
                     endereco: address,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             } else {
@@ -70,6 +77,8 @@ export const AppointmentFormScreen: React.FC = () => {
                     especialidade: specialty,
                     endereco: address,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             }
@@ -140,6 +149,20 @@ export const AppointmentFormScreen: React.FC = () => {
                 value={observation}
                 onChangeText={setObservation}
                 placeholder="Ex: Levar exames anteriores"
+            />
+
+            <DocumentPickerField
+                label="Anexos"
+                documentUri={documentUri}
+                documentName={documentName}
+                onDocumentSelected={(uri, name) => {
+                    setDocumentUri(uri);
+                    setDocumentName(name);
+                }}
+                onDocumentRemoved={() => {
+                    setDocumentUri('');
+                    setDocumentName('');
+                }}
             />
 
             {id && (
