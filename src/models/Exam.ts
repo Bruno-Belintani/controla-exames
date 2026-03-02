@@ -9,5 +9,7 @@ export interface Exam {
     endereco?: string;
     resultado: string; // Link, file location or text
     observacao?: string;
+    documentoUri?: string;
+    documentoNome?: string;
     status: 'pendente' | 'pronto';
 }

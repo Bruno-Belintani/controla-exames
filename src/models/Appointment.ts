@@ -8,5 +8,7 @@ export interface Appointment {
     especialidade: string;
     endereco?: string;
     observacao?: string;
+    documentoUri?: string;
+    documentoNome?: string;
     status: 'agendado' | 'realizado' | 'cancelado';
 }

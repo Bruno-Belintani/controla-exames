@@ -4,6 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { COLORS, SIZES } from '../core/constants';
 import { examService } from '../core/services/examService';
 import { InputField } from '../components/InputField';
+import { DocumentPickerField } from '../components/DocumentPickerField';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { validateRequired } from '../core/utils';
 
@@ -20,6 +21,8 @@ export const ExamFormScreen: React.FC = () => {
     const [arrivalTime, setArrivalTime] = useState('');
     const [result, setResult] = useState('');
     const [observation, setObservation] = useState('');
+    const [documentUri, setDocumentUri] = useState('');
+    const [documentName, setDocumentName] = useState('');
     const [status, setStatus] = useState<'pendente' | 'pronto'>('pendente');
     const [loading, setLoading] = useState(false);
 
@@ -40,6 +43,8 @@ export const ExamFormScreen: React.FC = () => {
             setArrivalTime(exam.horarioChegada || '');
             setResult(exam.resultado);
             setObservation(exam.observacao || '');
+            setDocumentUri(exam.documentoUri || '');
+            setDocumentName(exam.documentoNome || '');
             setStatus(exam.status);
         }
     };
@@ -62,6 +67,8 @@ export const ExamFormScreen: React.FC = () => {
                     endereco: address,
                     resultado: result,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             } else {
@@ -74,6 +81,8 @@ export const ExamFormScreen: React.FC = () => {
                     endereco: address,
                     resultado: result,
                     observacao: observation,
+                    documentoUri: documentUri,
+                    documentoNome: documentName,
                     status,
                 });
             }
@@ -150,6 +159,20 @@ export const ExamFormScreen: React.FC = () => {
                 value={observation}
                 onChangeText={setObservation}
                 placeholder="Ex: Jejum de 12 horas"
+            />
+
+            <DocumentPickerField
+                label="Resultados e Anexos"
+                documentUri={documentUri}
+                documentName={documentName}
+                onDocumentSelected={(uri, name) => {
+                    setDocumentUri(uri);
+                    setDocumentName(name);
+                }}
+                onDocumentRemoved={() => {
+                    setDocumentUri('');
+                    setDocumentName('');
+                }}
             />
 
             {id && (
